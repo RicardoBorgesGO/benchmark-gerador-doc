@@ -71,7 +71,7 @@ def append_csv_metric(repo_url, doc_name, model_name, prompt_tokens, eval_tokens
     else:
         df = new_data
         
-    df.to_csv(CSV_REPORT_FILE, index=False, encoding="utf-8")
+    df.to_csv(os.path.join(OUTPUT_DIR, CSV_REPORT_FILE), index=False, encoding="utf-8")
 
 def run_pipeline(repository_urls, ollama_models):
     os.makedirs(OUTPUT_DIR, exist_ok=True)

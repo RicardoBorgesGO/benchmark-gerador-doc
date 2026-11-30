@@ -3,6 +3,7 @@ import glob
 import nltk
 import logging
 import pandas as pd
+from config import OUTPUT_DIR
 
 from bert_score import score
 from nltk.translate.meteor_score import meteor_score
@@ -36,7 +37,7 @@ def evaluate_documentation(generated_text, reference_text):
     }
 
 
-def evaluate_all_runs(autodoc_dir="autodoc", translated_readme_dir="translated_readme", output_csv="evaluation_results.csv"):
+def evaluate_all_runs(autodoc_dir="autodoc", translated_readme_dir="translated_readme", output_csv=os.path.join(OUTPUT_DIR, "nlp_metrics.csv")):
     results = []
 
     if not os.path.exists(autodoc_dir):
@@ -68,7 +69,7 @@ def evaluate_all_runs(autodoc_dir="autodoc", translated_readme_dir="translated_r
                     combined_generated_docs += f.read() + "\n\n"
 
             # Defines the path of the corresponding ground truth README
-            readme_path = os.path.join("..", translated_readme_dir, f"{repo_name}.md")
+            readme_path = os.path.join(translated_readme_dir, f"{repo_name}.md")
             if not os.path.exists(readme_path):
                 logging.warning(f"Ground truth not found at [{readme_path}]. Skipping.")
                 continue
