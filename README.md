@@ -3,19 +3,19 @@
 > **Pesquisa Aplicada — Instituto de Informática (INF) / Universidade Federal de Goiás (UFG) & Centro de Competência Embrapii em Tecnologias Imersivas (AKCIT)**
 >
 > **Autores:** André Mobaier de Oliveira, Ricardo Henricki Dias Borges, Tadeu dos Santos Jerônimo
->
-> **Orientação:** Prof. Hidelberg Oliveira Albuquerque, Profa. Nádia Félix Felipe da Silva, Prof. Sérgio Teixeira de Carvalho
 
 ## 1. Sobre o Projeto e o Experimento
 
-A ausência ou defasagem de documentação técnica eleva a curva de aprendizado e dificulta o *onboarding* de novos desenvolvedores em projetos de software. Embora Modelos de Linguagem de Grande Porte (LLMs) sejam amplamente adotados no desenvolvimento, soluções proprietárias em nuvem impõem barreiras de privacidade de código-fonte, custos recorrentes de API e dependência externa.
+A ausência ou defasagem de documentação técnica aumenta a curva de aprendizado e dificulta o *onboarding* de novos desenvolvedores em projetos de software. Embora Modelos de Linguagem de Grande Porte (LLMs) sejam amplamente adotados no desenvolvimento, soluções proprietárias em nuvem impõem barreiras de privacidade de código-fonte, custos recorrentes de API e dependência externa.
 
-Este projeto investiga a **geração automatizada de Guias de Projeto de Software em nível de repositório utilizando LLMs de código aberto executados 100% localmente** via **Ollama** em hardware de baixo custo. A estruturação dos artefatos combina:
+Este projeto faz parte de uma pesquisa experimental que investiga a **geração automatizada de Guias de Projeto de Software em nível de repositório utilizando LLMs de código aberto executados 100% localmente** via **Ollama** em hardware de baixo custo. A estruturação dos artefatos combina:
 
 * **Taxonomia Diátaxis:** organização funcional orientada às necessidades do leitor (*Tutoriais*, *Guias Práticos*, *Referência* e *Explicação*).
 * **Modelo C4:** decomposição arquitetural hierárquica em três níveis (*Contexto*, *Contêineres* e *Componentes*).
 
 ### Escopo Experimental
+
+Embora o *pipeline* possa ser executado com qualquer modelo e qualquer configuração de hardware compatível, os dados de pesquisa presentes nos experimentos realizados seguem o escopo abaixo:
 
 * **Modelos avaliados (7 arquiteturas abertas):** `qwen2.5-coder:7b`, `qwen2.5:7b`, `deepseek-coder:6.7b`, `qwen2.5-coder:14b`, `deepseek-coder-v2:16b`, `gemma4:12b` e `qwen3.6:27b`.
 * **Base de código:** 11 repositórios Git de diferentes domínios de software.
@@ -41,6 +41,7 @@ Este projeto investiga a **geração automatizada de Guias de Projeto de Softwar
 │           └── README.*                  # Cópia do README original do repositório analisado
 ├── notebooks/
 │   └── generate_report_data.ipynb        # Notebook de consolidação, estatísticas e gráficos
+├── translated_readme/                    # Arquivos README traduzidos utlizados no experimento
 └── src/
     ├── config.py                         # Repositórios, modelos, URL do Ollama e regras de filtragem
     ├── prompts.py                        # Prompts de sistema (Diátaxis/C4) e prompts de auditoria
@@ -50,16 +51,17 @@ Este projeto investiga a **geração automatizada de Guias de Projeto de Softwar
     ├── file_filter_report.py             # Diagnóstico de arquivos válidos por repositório
     ├── nlp_eval.py                       # Cálculo de METEOR e BERTScore
     └── llm_eval.py                       # Execução do LLM-as-a-Judge
+
 ```
 
 ## 3. Como Rodar o App Localmente
 
-Toda a solução foi projetada para rodar **100% localmente**, sem envio de código-fonte para APIs externas.
+Toda a solução foi projetada para rodar **100% localmente**, sem envio de código-fonte para APIs externas. Contudo, APIs Ollama não locais também podem ser utilizadas.
 
 ### ⚠️ 3.1. Avisos de Requisitos de Sistema e Modelos Ollama
 
 * **Hardware e memória (VRAM / RAM):** executar LLMs localmente exige espaço em disco para os pesos dos modelos e memória suficiente (VRAM de GPU e/ou RAM do sistema) para acomodar o modelo e a janela de contexto. Em máquinas com pouca VRAM, modelos maiores ou contextos extensos podem sofrer queda de desempenho ou *offloading* para CPU/RAM.
-* **Disponibilidade dos modelos no Ollama:** o aplicativo lista e utiliza **apenas modelos já baixados localmente** no seu Ollama (`ollama list`). Antes de gerar documentação com um modelo específico, garanta que ele foi baixado com `ollama pull <nome_do_modelo>` e que o serviço do Ollama está ativo (`http://localhost:11434`).
+* **Disponibilidade dos modelos no Ollama:** o aplicativo lista e utiliza **apenas modelos já baixados localmente** no seu Ollama (`ollama list`). Antes de gerar documentação com um modelo específico, garanta que ele foi baixado com `ollama pull <nome_do_modelo>` e que o serviço do Ollama está ativo na porta padrão (`http://localhost:11434`).
 * **Acesso ao Git e repositórios:** a clonagem dos repositórios exige **Git** instalado na máquina e acesso à internet (ou ao repositório remoto configurado). Além disso, o pipeline atual espera encontrar um arquivo `README.*` na raiz do repositório clonado para copiá-lo para a pasta de saída.
 * **Ambiente Python:** recomenda-se **Python 3.10+** e **Git** instalados no sistema, com as dependências do projeto instaladas no seu ambiente virtual.
 
@@ -92,7 +94,7 @@ As principais configurações que podem ser alteradas em `src/config.py` são:
 
 #### 3.2.1 Alterando os prompts de sistema 
 
-Se quiser alterar os prompts tanto de geração, modifique-os diretamente em `prompts.py`. No arquivos `llm_eval.py` e `pipeline.py` também há construções delicadas de prompt que combinam o prompt de usuário e de sistema. Estes também podem ser alterados como desejar.
+Se quiser alterar os prompts de geração ou de avaliação, modifique-os diretamente em `prompts.py`. Nos arquivos `llm_eval.py` e `pipeline.py` há construções delicadas de prompt que combinam o prompt de usuário e de sistema. Estes também podem ser alterados como desejar.
 
 ### 3.3. Subindo a API e a Interface Web (para execução local)
 
@@ -165,11 +167,11 @@ Ao rodar o `pipeline.py`, cada combinação de modelo e repositório, o pipeline
 
 ## 6. Outputs do Notebook de Análise (`notebooks/generate_report_data.ipynb`)
 
-O notebook lê os dados de `../autodoc/` e exporta os seguintes arquivos consolidados e figuras em alta resolução (**300 DPI**) na pasta `notebooks/`:
+O notebook lê os dados de `../autodoc/` e exporta os seguintes arquivos consolidados e plots na pasta `notebooks/`:
 
 * **`scores_llm_consolidado.csv`**: tabela unificada de todas as avaliações presentes nos arquivos `llm_metrics.json`, incluindo codinomes dos modelos e `score_medio` por documento.
 * **`llm_suggestoes.txt`**: compilado textual de todas as sugestões qualitativas emitidas pelo modelo juiz durante a auditoria.
-* **`boxplot_score_medio.png`**: distribuição do score médio geral por modelo (`QC7`, `Q7`, `DSC7`, `QC14`, `DSC16`, `G12`, `Q27`).
+* **`boxplot_score_medio.png`**: distribuição do score médio geral por modelo.
 * **`boxplot_por_categoria_e_modelo.png`**: distribuição das notas desagregadas pelos quatro critérios de avaliação (*Coerência*, *Frameworks*, *Onboarding* e *Clareza*) por modelo.
 * **`heatmap_score_medio_codinomes.png`**: mapa de calor cruzando repositórios e modelos LLM.
 * **`barplot_janelas_contexto_mediana.png`**: gráfico de barras horizontais da mediana de `prompt_tokens` por repositório, com marcações de referência de janelas de contexto de **4k**, **8k** e **16k**.
